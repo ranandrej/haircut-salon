@@ -1,0 +1,186 @@
+---
+import { navLinks, site } from "../data/site";
+import Icon from "./Icon.astro";
+---
+
+<header
+  data-nav
+  class="fixed inset-x-0 top-0 z-50 transition-[background,backdrop-filter,border-color,padding] duration-500"
+>
+  <div
+    data-progress
+    class="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-gold-deep via-gold to-gold-light"
+  >
+  </div>
+
+  <nav class="container-lux flex items-center justify-between py-5">
+    <!-- Logo -->
+    <a href="#top" class="group flex items-center gap-3" aria-label={site.name}>
+      <span
+        class="grid h-10 w-10 place-items-center rounded-full border border-gold/40 transition-colors duration-500 group-hover:border-gold"
+      >
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+          <path
+            d="M32 12 L46 50 H38 L32 32 L26 50 H18 Z"
+            fill="url(#navg)"></path>
+          <defs>
+            <linearGradient id="navg" x1="16" y1="14" x2="48" y2="50">
+              <stop stop-color="#ecd49b"></stop>
+              <stop offset="1" stop-color="#c9a25b"></stop>
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span class="flex flex-col leading-none">
+        <span class="text-sm font-semibold tracking-[0.32em] text-cream"
+          >MAISON</span
+        >
+        <span class="text-sm font-semibold tracking-[0.32em] text-gold"
+          >NOIR</span
+        >
+      </span>
+    </a>
+
+    <!-- Desktop links -->
+    <ul class="hidden items-center gap-9 lg:flex">
+      {
+        navLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="nav-link relative text-sm font-medium tracking-wide text-mist transition-colors duration-300 hover:text-cream"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="flex items-center gap-3">
+      <button
+        data-open-booking
+        class="btn btn-gold hidden sm:inline-flex"
+      >
+        Book a Chair
+        <Icon name="arrow" size={16} />
+      </button>
+
+      <!-- Mobile toggle -->
+      <button
+        data-menu-toggle
+        class="menu-toggle relative grid h-11 w-11 place-items-center rounded-full border border-line lg:hidden"
+        aria-label="Open menu"
+      >
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div
+    data-menu
+    class="mobile-menu fixed inset-0 z-[60] flex flex-col justify-center gap-2 bg-ink/95 px-8 backdrop-blur-xl lg:hidden"
+  >
+    <!-- Close button -->
+    <button
+      data-menu-close
+      class="absolute right-6 top-6 grid h-12 w-12 place-items-center rounded-full border border-line text-cream transition-colors hover:border-gold hover:text-gold"
+      aria-label="Close menu"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    {
+      navLinks.map((link, i) => (
+        <a
+          href={link.href}
+          class="mobile-link border-b border-line py-5 font-[var(--font-display)] text-4xl text-cream"
+          style={`--i:${i}`}
+        >
+          <span class="mr-4 text-sm text-gold">0{i + 1}</span>
+          {link.label}
+        </a>
+      ))
+    }
+    <button data-open-booking class="btn btn-gold mt-8 w-full">
+      Book a Chair
+      <Icon name="arrow" size={16} />
+    </button>
+  </div>
+</header>
+
+<style>
+  [data-nav].is-scrolled {
+    background: color-mix(in srgb, var(--color-ink) 78%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--color-line);
+  }
+  [data-nav].is-scrolled nav {
+    padding-block: 0.85rem;
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    height: 1px;
+    width: 0;
+    background: var(--color-gold);
+    transition: width 0.4s var(--ease-lux);
+  }
+  .nav-link:hover::after {
+    width: 100%;
+  }
+
+  /* hamburger */
+  .menu-toggle .bar {
+    position: absolute;
+    width: 18px;
+    height: 1.5px;
+    background: var(--color-cream);
+    transition: transform 0.45s var(--ease-lux), opacity 0.3s ease;
+  }
+  .menu-toggle .bar:nth-child(1) {
+    transform: translateY(-4px);
+  }
+  .menu-toggle .bar:nth-child(2) {
+    transform: translateY(4px);
+  }
+  .menu-toggle.is-open .bar:nth-child(1) {
+    transform: rotate(45deg);
+  }
+  .menu-toggle.is-open .bar:nth-child(2) {
+    transform: rotate(-45deg);
+  }
+
+  .mobile-menu {
+    opacity: 0;
+    pointer-events: none;
+    clip-path: circle(0% at calc(100% - 3.5rem) 2.5rem);
+    transition: clip-path 0.7s var(--ease-lux), opacity 0.4s ease;
+  }
+  .mobile-menu.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    clip-path: circle(150% at calc(100% - 3.5rem) 2.5rem);
+  }
+  .mobile-link {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s var(--ease-lux), transform 0.6s var(--ease-lux);
+    transition-delay: calc(var(--i) * 70ms + 150ms);
+  }
+  .mobile-menu.is-open .mobile-link {
+    opacity: 1;
+    transform: none;
+  }
+  .mobile-link:hover {
+    color: var(--color-gold);
+  }
+</style>

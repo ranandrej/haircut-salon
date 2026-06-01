@@ -1,0 +1,21 @@
+{
+  "name": "maison-noir",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "MAISON NOIR — a premium luxury barber & grooming house. Astro + Tailwind v4 + TypeScript.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.5.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.15",
+    "tailwindcss": "^4.0.15",
+    "typescript": "^5.8.2"
+  }
+}

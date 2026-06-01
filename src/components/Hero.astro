@@ -1,0 +1,151 @@
+---
+import Icon from "./Icon.astro";
+import ImageFrame from "./ImageFrame.astro";
+import { site } from "../data/site";
+---
+
+<section
+  id="top"
+  class="relative flex min-h-screen items-center overflow-hidden pt-28"
+>
+  <!-- Ambient gold glow -->
+  <div
+    class="pointer-events-none absolute -left-40 top-0 h-[40rem] w-[40rem] rounded-full bg-gold/10 blur-[120px]"
+  >
+  </div>
+  <div
+    class="pointer-events-none absolute -right-32 bottom-0 h-[34rem] w-[34rem] rounded-full bg-gold-deep/10 blur-[120px]"
+  >
+  </div>
+
+  <div class="container-lux relative z-10 grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+    <!-- Copy -->
+    <div class="max-w-2xl">
+      <span class="eyebrow" data-reveal>{site.established} · {site.city}</span>
+
+      <h1 class="mt-7 text-balance text-[clamp(3rem,8vw,6.5rem)] leading-[0.95]">
+        <span class="block overflow-hidden">
+          <span class="block" data-reveal style="--reveal-delay:120ms"
+            >The Art of</span
+          >
+        </span>
+        <span class="block overflow-hidden">
+          <span
+            class="block italic text-gold-gradient"
+            data-reveal
+            style="--reveal-delay:240ms">the Modern</span
+          >
+        </span>
+        <span class="block overflow-hidden">
+          <span class="block" data-reveal style="--reveal-delay:360ms"
+            >Gentleman.</span
+          >
+        </span>
+      </h1>
+
+      <p
+        class="mt-8 max-w-md text-lg leading-relaxed text-mist"
+        data-reveal
+        style="--reveal-delay:480ms"
+      >
+        A grooming house where precision meets ritual. Master barbers, hot-towel
+        shaves and the kind of attention to detail you can feel.
+      </p>
+
+      <div
+        class="mt-10 flex flex-wrap items-center gap-4"
+        data-reveal
+        style="--reveal-delay:560ms"
+      >
+        <button data-open-booking class="btn btn-gold">
+          Book Your Chair
+          <Icon name="arrow" size={16} />
+        </button>
+        <a href="#services" class="btn btn-ghost">Explore Services</a>
+      </div>
+
+      <!-- Inline social proof -->
+      <div
+        class="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5"
+        data-reveal
+        style="--reveal-delay:660ms"
+      >
+        <div class="flex items-center gap-3">
+          <div class="flex gap-1">
+            {
+              [...Array(5)].map(() => (
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="text-gold"
+                  aria-hidden="true"
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              ))
+            }
+          </div>
+          <span class="font-[var(--font-display)] text-2xl leading-none text-cream"
+            >4.9</span
+          >
+        </div>
+
+        <div class="h-9 w-px bg-line"></div>
+
+        <div class="text-sm leading-snug text-mist">
+          <span class="block font-medium text-cream"
+            >2,400+ rituals delivered</span
+          >
+          a decade of returning regulars
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual -->
+    <div class="relative" data-reveal style="--reveal-delay:300ms">
+      <div data-tilt class="relative">
+        <ImageFrame
+          src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=900&q=80"
+          alt="A barber giving a precision cut at Maison Noir"
+          ratio="4 / 5"
+          loading="eager"
+          class="rounded-[var(--radius-xl2)] border border-line glow-gold"
+          imgClass="group-hover:scale-[1.04]"
+        />
+
+        <!-- Floating price chip -->
+        <div
+          class="glass animate-floaty absolute -left-6 top-10 z-20 rounded-2xl px-5 py-4 shadow-2xl"
+        >
+          <div class="text-xs uppercase tracking-widest text-muted">From</div>
+          <div class="font-[var(--font-display)] text-3xl text-gold-gradient">
+            €22
+          </div>
+        </div>
+
+        <!-- Floating rating chip -->
+        <div
+          class="glass absolute -bottom-6 right-4 z-20 flex items-center gap-3 rounded-2xl px-5 py-4 shadow-2xl"
+          style="animation: floaty 6s var(--ease-soft) infinite 1.5s"
+        >
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-gold/15 text-gold">
+            <Icon name="award" size={20} />
+          </span>
+          <div class="text-sm leading-tight">
+            <div class="font-semibold text-cream">Best of 2026</div>
+            <div class="text-xs text-muted">City Grooming Awards</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- decorative rotating ring -->
+      <div
+        class="animate-spin-slow pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full border border-dashed border-gold/30"
+      >
+      </div>
+    </div>
+  </div>
+
+</section>

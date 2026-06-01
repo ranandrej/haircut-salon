@@ -1,0 +1,143 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import Icon from "./Icon.astro";
+import { testimonials } from "../data/testimonials";
+---
+
+<section class="relative overflow-hidden py-28 lg:py-36">
+  <div
+    class="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/5 blur-[140px]"
+  >
+  </div>
+
+  <div class="container-lux relative">
+    <SectionHeading
+      align="center"
+      eyebrow="Kind Words"
+      title='Loved by <span class="italic text-gold-gradient">the discerning</span>'
+      class="mx-auto"
+    />
+
+    <div class="relative mx-auto mt-16 max-w-3xl" data-testimonials data-reveal>
+      <span
+        class="pointer-events-none absolute -left-2 -top-12 font-[var(--font-display)] text-[10rem] leading-none text-gold/15"
+        >“</span
+      >
+
+      <div class="relative min-h-[16rem]">
+        {
+          testimonials.map((t, i) => (
+            <figure
+              class="testimonial absolute inset-0 flex flex-col items-center text-center transition-all duration-700"
+              data-index={i}
+            >
+              <div class="mb-6 flex gap-1 text-gold">
+                {[...Array(t.rating)].map(() => <Icon name="star" size={18} />)}
+              </div>
+              <blockquote class="font-[var(--font-display)] text-2xl leading-snug text-cream sm:text-3xl">
+                {t.quote}
+              </blockquote>
+              <figcaption class="mt-8">
+                <div class="text-base font-semibold text-cream">{t.name}</div>
+                <div class="text-sm text-muted">{t.detail}</div>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+
+      <!-- Controls -->
+      <div class="mt-10 flex items-center justify-center gap-6">
+        <button
+          data-prev
+          class="grid h-11 w-11 place-items-center rounded-full border border-line text-cream transition-colors hover:border-gold hover:text-gold"
+          aria-label="Previous testimonial"
+        >
+          <Icon name="arrow-left" size={18} />
+        </button>
+
+        <div class="flex gap-2" data-dots>
+          {
+            testimonials.map((_, i) => (
+              <button
+                class="dot h-2 w-2 rounded-full bg-line transition-all duration-500"
+                data-dot={i}
+                aria-label={`Go to testimonial ${i + 1}`}
+              />
+            ))
+          }
+        </div>
+
+        <button
+          data-next
+          class="grid h-11 w-11 place-items-center rounded-full border border-line text-cream transition-colors hover:border-gold hover:text-gold"
+          aria-label="Next testimonial"
+        >
+          <Icon name="arrow" size={18} />
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .testimonial {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+    pointer-events: none;
+  }
+  .testimonial.is-active {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .dot.is-active {
+    width: 1.6rem;
+    background: var(--color-gold);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-testimonials]");
+  if (root) {
+    const slides = root.querySelectorAll<HTMLElement>(".testimonial");
+    const dots = root.querySelectorAll<HTMLElement>(".dot");
+    let current = 0;
+    let timer: number | undefined;
+
+    const show = (i: number) => {
+      current = (i + slides.length) % slides.length;
+      slides.forEach((s, idx) =>
+        s.classList.toggle("is-active", idx === current),
+      );
+      dots.forEach((d, idx) => d.classList.toggle("is-active", idx === current));
+    };
+
+    const start = () => {
+      stop();
+      timer = window.setInterval(() => show(current + 1), 6000);
+    };
+    const stop = () => timer && window.clearInterval(timer);
+
+    root.querySelector("[data-next]")?.addEventListener("click", () => {
+      show(current + 1);
+      start();
+    });
+    root.querySelector("[data-prev]")?.addEventListener("click", () => {
+      show(current - 1);
+      start();
+    });
+    dots.forEach((d) =>
+      d.addEventListener("click", () => {
+        show(Number(d.dataset.dot));
+        start();
+      }),
+    );
+
+    root.addEventListener("mouseenter", stop);
+    root.addEventListener("mouseleave", start);
+
+    show(0);
+    start();
+  }
+</script>

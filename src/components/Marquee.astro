@@ -1,0 +1,20 @@
+---
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+const loop = [...items, ...items];
+---
+
+<div class="relative flex overflow-hidden border-y border-line bg-ink-2 py-6">
+  <div class="animate-marquee flex shrink-0 items-center gap-12 whitespace-nowrap pr-12">
+    {
+      loop.map((item) => (
+        <span class="flex items-center gap-12 text-2xl font-light text-mist sm:text-3xl">
+          <span class="font-[var(--font-display)] italic">{item}</span>
+          <span class="text-gold">✦</span>
+        </span>
+      ))
+    }
+  </div>
+</div>

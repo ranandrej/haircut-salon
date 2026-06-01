@@ -1,0 +1,71 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import Icon from "./Icon.astro";
+import { services } from "../data/services";
+---
+
+<section id="services" class="relative py-28 lg:py-36">
+  <div class="container-lux">
+    <div class="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+      <SectionHeading
+        eyebrow="The Menu"
+        title='Services crafted as <span class="italic text-gold-gradient">rituals</span>'
+      />
+      <p
+        class="max-w-sm text-mist"
+        data-reveal
+        style="--reveal-delay:160ms"
+      >
+        Every service begins with a consultation and ends with a finish you can
+        feel. Choose your ritual — we will tailor the rest.
+      </p>
+    </div>
+
+    <div class="mt-16 grid gap-px overflow-hidden rounded-[var(--radius-xl2)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      {
+        services.map((service, i) => (
+          <article
+            class="service-card group relative flex flex-col bg-ink-2 p-8 transition-colors duration-500 hover:bg-char"
+            data-reveal
+            style={`--reveal-delay:${i * 70}ms`}
+          >
+            {service.tag && (
+              <span class="absolute right-6 top-6 rounded-full border border-gold/40 px-3 py-1 text-[0.65rem] uppercase tracking-widest text-gold">
+                {service.tag}
+              </span>
+            )}
+
+            <span class="grid h-14 w-14 place-items-center rounded-2xl border border-line text-gold transition-all duration-500 group-hover:border-gold group-hover:bg-gold/10">
+              <Icon name={service.icon} size={26} />
+            </span>
+
+            <h3 class="mt-7 text-2xl text-cream">{service.name}</h3>
+            <p class="mt-3 flex-1 text-sm leading-relaxed text-mist">
+              {service.description}
+            </p>
+
+            <div class="mt-8 flex items-end justify-between border-t border-line pt-5">
+              <div class="flex items-center gap-2 text-xs text-muted">
+                <Icon name="clock" size={14} />
+                {service.duration} min
+              </div>
+              <div class="font-[var(--font-display)] text-3xl text-gold-gradient">
+                {service.currency}
+                {service.price}
+              </div>
+            </div>
+
+            <button
+              data-open-booking
+              data-service={service.id}
+              class="mt-6 flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-medium text-cream transition-all duration-400 hover:border-gold hover:text-gold"
+            >
+              Book this ritual
+              <Icon name="arrow" size={16} />
+            </button>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

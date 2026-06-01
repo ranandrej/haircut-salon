@@ -1,0 +1,78 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import ImageFrame from "./ImageFrame.astro";
+import Icon from "./Icon.astro";
+import { barbers } from "../data/barbers";
+---
+
+<section id="team" class="relative py-28 lg:py-36">
+  <div class="container-lux">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+      <SectionHeading
+        eyebrow="The Hands"
+        title='Meet the <span class="italic text-gold-gradient">masters</span>'
+      />
+      <p class="max-w-sm text-mist" data-reveal style="--reveal-delay:140ms">
+        Hand-picked, classically trained and endlessly curious. Choose your
+        barber when you book, or let us match you.
+      </p>
+    </div>
+
+    <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        barbers.map((b, i) => (
+          <article
+            class="group relative overflow-hidden rounded-[var(--radius-xl2)] border border-line card-hover"
+            data-reveal
+            style={`--reveal-delay:${i * 80}ms`}
+          >
+            <ImageFrame
+              src={b.image}
+              alt={`${b.name}, ${b.role}`}
+              ratio="3 / 4"
+              imgClass="grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-[1.04]"
+            />
+
+            <!-- gradient overlay -->
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
+
+            <!-- initials badge -->
+            <span class="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full border border-gold/40 bg-ink/60 text-sm font-semibold text-gold backdrop-blur">
+              {b.initials}
+            </span>
+
+            <div class="absolute inset-x-0 bottom-0 p-6">
+              <div class="text-xs uppercase tracking-widest text-gold">
+                {b.experience} · {b.role}
+              </div>
+              <h3 class="mt-1 text-2xl text-cream">{b.name}</h3>
+
+              <!-- reveal on hover -->
+              <div class="grid grid-rows-[0fr] opacity-0 transition-all duration-500 group-hover:grid-rows-[1fr] group-hover:opacity-100">
+                <div class="overflow-hidden">
+                  <p class="pt-3 text-sm leading-relaxed text-mist">{b.bio}</p>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    {b.specialties.map((s) => (
+                      <span class="rounded-full border border-line px-3 py-1 text-[0.7rem] text-mist">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                data-open-booking
+                data-barber={b.id}
+                class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-cream transition-colors hover:text-gold"
+              >
+                Book with {b.name.split(" ")[0]}
+                <Icon name="arrow" size={15} />
+              </button>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

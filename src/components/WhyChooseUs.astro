@@ -1,0 +1,99 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import ImageFrame from "./ImageFrame.astro";
+import Icon from "./Icon.astro";
+import { stats } from "../data/testimonials";
+
+const features = [
+  {
+    icon: "award",
+    title: "Master craftsmanship",
+    body: "Every barber on our floor has a decade of training behind their hands. No juniors, no shortcuts.",
+  },
+  {
+    icon: "leaf",
+    title: "Considered products",
+    body: "Botanical, cruelty-free grooming lines sourced for performance and scent that lingers.",
+  },
+  {
+    icon: "sparkle",
+    title: "The full ritual",
+    body: "Hot towels, scalp massage and a drink in hand. We design the experience, not just the cut.",
+  },
+  {
+    icon: "shield",
+    title: "Effortless booking",
+    body: "Reserve your chair in under a minute. Reschedule freely. We hold your preferences for next time.",
+  },
+];
+---
+
+<section id="why" class="relative overflow-hidden py-28 lg:py-36">
+  <div class="container-lux grid items-center gap-16 lg:grid-cols-2">
+    <!-- Visual + stats -->
+    <div class="order-2 lg:order-1">
+      <div class="relative" data-reveal>
+        <ImageFrame
+          src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=900&q=80"
+          alt="Barbering tools laid out at Maison Noir"
+          ratio="5 / 6"
+          class="rounded-[var(--radius-xl2)] border border-line"
+          imgClass="group-hover:scale-[1.05]"
+        />
+        <div
+          class="glass absolute -bottom-6 right-2 z-20 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-2xl sm:-bottom-8 sm:-right-6"
+        >
+          {
+            stats.map((s) => (
+              <div class="bg-char px-5 py-4 text-center sm:px-7 sm:py-5">
+                <div class="font-[var(--font-display)] text-3xl text-gold-gradient">
+                  <span
+                    data-count={s.value}
+                    data-decimals={(s as any).decimals ?? 0}
+                  >
+                    0
+                  </span>
+                  {s.suffix}
+                </div>
+                <div class="mt-1 text-[0.7rem] uppercase tracking-widest text-muted">
+                  {s.label}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Copy + features -->
+    <div class="order-1 lg:order-2">
+      <SectionHeading
+        eyebrow="Why Maison Noir"
+        title='Not a haircut. <span class="italic text-gold-gradient">An institution.</span>'
+      />
+      <p class="mt-6 max-w-lg text-mist" data-reveal style="--reveal-delay:140ms">
+        We obsess over the details most places overlook — the warmth of the
+        towel, the weight of the chair, the cadence of the conversation. The
+        result is a standard you will quietly come to expect everywhere else.
+      </p>
+
+      <div class="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+        {
+          features.map((f, i) => (
+            <div
+              class="group bg-ink-2 p-7 transition-colors duration-500 hover:bg-char"
+              data-reveal
+              style={`--reveal-delay:${i * 80}ms`}
+            >
+              <span class="inline-grid h-12 w-12 place-items-center rounded-xl border border-line text-gold transition-all duration-500 group-hover:border-gold group-hover:bg-gold/10">
+                <Icon name={f.icon} size={22} />
+              </span>
+              <h3 class="mt-5 text-xl text-cream">{f.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-mist">{f.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

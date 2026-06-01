@@ -1,0 +1,746 @@
+---
+import Icon from "./Icon.astro";
+import { services } from "../data/services";
+import { barbers } from "../data/barbers";
+import { TIME_SLOTS } from "../lib/booking";
+
+const stepperLabels = ["Service", "Barber", "Date", "Time", "Review"];
+---
+
+<div data-booking class="booking fixed inset-0 z-[100]" aria-hidden="true">
+  <!-- Overlay -->
+  <div
+    data-overlay
+    class="booking-overlay absolute inset-0 bg-ink/80 backdrop-blur-md"
+  >
+  </div>
+
+  <!-- Panel -->
+  <div class="booking-panel-wrap absolute inset-0 grid place-items-center p-4 sm:p-6">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Book an appointment"
+      class="booking-panel glass relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[var(--radius-xl2)] border border-line shadow-2xl"
+    >
+      <!-- Progress line -->
+      <div class="absolute inset-x-0 top-0 h-[3px] bg-line">
+        <div
+          data-modal-progress
+          class="h-full bg-gradient-to-r from-gold-deep via-gold to-gold-light transition-[width] duration-200 ease-out"
+          style="width:0%"
+        >
+        </div>
+      </div>
+
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-4 border-b border-line px-6 py-5 sm:px-8">
+        <div>
+          <div class="eyebrow">Reservation</div>
+          <h3 class="mt-1 text-2xl text-cream">Book your chair</h3>
+        </div>
+        <button
+          data-close
+          class="grid h-10 w-10 place-items-center rounded-full border border-line text-mist transition-colors hover:border-gold hover:text-gold"
+          aria-label="Close booking"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Stepper -->
+      <div class="hidden items-center gap-1 px-6 py-4 sm:flex sm:px-8">
+        {
+          stepperLabels.map((label, i) => (
+            <>
+              <button
+                data-stepper={i}
+                class="stepper-item flex items-center gap-2 rounded-full px-1 py-1 text-xs font-medium"
+              >
+                <span class="stepper-dot grid h-6 w-6 place-items-center rounded-full border border-line text-[0.7rem]">
+                  <span class="stepper-num">{i + 1}</span>
+                  <svg
+                    class="stepper-check"
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+                <span class="stepper-label">{label}</span>
+              </button>
+              {i < stepperLabels.length - 1 && (
+                <span class="h-px flex-1 bg-line" />
+              )}
+            </>
+          ))
+        }
+      </div>
+
+      <!-- Body -->
+      <div data-modal-body class="relative flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+        <!-- STEP 0 — Service -->
+        <section data-step="0" class="step">
+          <h4 class="step-title">Choose your ritual</h4>
+          <p class="step-sub">Pick the service you would like to book.</p>
+          <div class="mt-6 grid gap-3 sm:grid-cols-2">
+            {
+              services.map((s) => (
+                <button
+                  data-opt="service"
+                  data-service-id={s.id}
+                  data-name={s.name}
+                  data-price={`${s.currency}${s.price}`}
+                  data-duration={`${s.duration} min`}
+                  class="opt-card group"
+                >
+                  <span class="opt-icon">
+                    <Icon name={s.icon} size={22} />
+                  </span>
+                  <span class="flex-1 text-left">
+                    <span class="block font-medium text-cream">{s.name}</span>
+                    <span class="mt-0.5 block text-xs text-muted">
+                      {s.duration} min
+                    </span>
+                  </span>
+                  <span class="font-[var(--font-display)] text-xl text-gold-gradient">
+                    {s.currency}
+                    {s.price}
+                  </span>
+                  <span class="opt-tick">
+                    <Icon name="check" size={14} />
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- STEP 1 — Barber -->
+        <section data-step="1" class="step">
+          <h4 class="step-title">Choose your barber</h4>
+          <p class="step-sub">Book a favourite, or let us match you.</p>
+          <div class="mt-6 grid gap-3 sm:grid-cols-2">
+            <button
+              data-opt="barber"
+              data-barber-id="any"
+              data-name="No preference"
+              class="opt-card group"
+            >
+              <span class="opt-avatar grid place-items-center text-gold">
+                <Icon name="sparkle" size={20} />
+              </span>
+              <span class="flex-1 text-left">
+                <span class="block font-medium text-cream">No preference</span>
+                <span class="mt-0.5 block text-xs text-muted">
+                  Match me with an available master
+                </span>
+              </span>
+              <span class="opt-tick"><Icon name="check" size={14} /></span>
+            </button>
+
+            {
+              barbers.map((b) => (
+                <button
+                  data-opt="barber"
+                  data-barber-id={b.id}
+                  data-name={b.name}
+                  class="opt-card group"
+                >
+                  <span
+                    class="opt-avatar bg-cover bg-center"
+                    style={`background-image:url('${b.image}')`}
+                  >
+                    <span class="opt-avatar-fallback">{b.initials}</span>
+                  </span>
+                  <span class="flex-1 text-left">
+                    <span class="block font-medium text-cream">{b.name}</span>
+                    <span class="mt-0.5 block text-xs text-muted">
+                      {b.role}
+                    </span>
+                  </span>
+                  <span class="opt-tick">
+                    <Icon name="check" size={14} />
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- STEP 2 — Date -->
+        <section data-step="2" class="step">
+          <h4 class="step-title">Pick a date</h4>
+          <p class="step-sub">Past days and Sundays (closed) are unavailable.</p>
+
+          <div class="mx-auto mt-6 max-w-sm">
+            <div class="flex items-center justify-between">
+              <span
+                data-cal-label
+                class="font-[var(--font-display)] text-xl text-cream"></span>
+              <div class="flex gap-2">
+                <button data-cal-prev class="cal-nav" aria-label="Previous month">
+                  <Icon name="arrow-left" size={16} />
+                </button>
+                <button data-cal-next class="cal-nav" aria-label="Next month">
+                  <Icon name="arrow" size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div data-cal-head class="mt-5 grid grid-cols-7 gap-1"></div>
+            <div data-cal-grid class="mt-2 grid grid-cols-7 gap-1"></div>
+
+            <div class="mt-5 flex items-center justify-center gap-5 text-xs text-muted">
+              <span class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full ring-1 ring-gold"></span>
+                Today
+              </span>
+              <span class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-gold"></span>
+                Selected
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3 — Time -->
+        <section data-step="3" class="step">
+          <h4 class="step-title">Select a time</h4>
+          <p class="step-sub">All appointments start on the hour.</p>
+          <div class="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-3">
+            {
+              TIME_SLOTS.map((slot) => (
+                <button data-slot={slot} class="slot">
+                  <Icon name="clock" size={15} />
+                  {slot}
+                </button>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- STEP 4 — Review -->
+        <section data-step="4" class="step">
+          <h4 class="step-title">Review &amp; confirm</h4>
+          <p class="step-sub">A few details and your chair is reserved.</p>
+
+          <div class="mt-6 grid gap-4 lg:grid-cols-2">
+            <!-- Summary -->
+            <div class="rounded-2xl border border-line bg-ink-2 p-5">
+              <div class="review-row">
+                <span class="review-key"><Icon name="scissors" size={15} />Service</span>
+                <span data-review="service" class="review-val">—</span>
+              </div>
+              <div class="review-row">
+                <span class="review-key"><Icon name="user" size={15} />Barber</span>
+                <span data-review="barber" class="review-val">—</span>
+              </div>
+              <div class="review-row">
+                <span class="review-key"><Icon name="calendar" size={15} />Date</span>
+                <span data-review="date" class="review-val">—</span>
+              </div>
+              <div class="review-row">
+                <span class="review-key"><Icon name="clock" size={15} />Time</span>
+                <span data-review="time" class="review-val">—</span>
+              </div>
+              <div class="review-row">
+                <span class="review-key"><Icon name="clock" size={15} />Duration</span>
+                <span data-review="duration" class="review-val">—</span>
+              </div>
+              <div class="mt-3 flex items-center justify-between border-t border-line pt-4">
+                <span class="text-sm text-muted">Estimated total</span>
+                <span
+                  data-review="price"
+                  class="font-[var(--font-display)] text-2xl text-gold-gradient"
+                  >—</span
+                >
+              </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="flex flex-col gap-3">
+              <label class="field">
+                <span class="field-label">Full name *</span>
+                <input
+                  data-field="name"
+                  type="text"
+                  placeholder="e.g. Alexander Roth"
+                  class="field-input"
+                  autocomplete="name"
+                />
+              </label>
+              <label class="field">
+                <span class="field-label">Phone</span>
+                <input
+                  data-field="phone"
+                  type="tel"
+                  placeholder="+381 …"
+                  class="field-input"
+                  autocomplete="tel"
+                />
+              </label>
+              <label class="field">
+                <span class="field-label">Email</span>
+                <input
+                  data-field="email"
+                  type="email"
+                  placeholder="you@email.com"
+                  class="field-input"
+                  autocomplete="email"
+                />
+              </label>
+              <p class="text-xs leading-relaxed text-muted">
+                We will send a confirmation and a gentle reminder. No spam — only
+                the occasional invitation to something special.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 5 — Success -->
+        <section data-step="5" class="step">
+          <div class="flex flex-col items-center py-4 text-center">
+            <div data-check class="success-check">
+              <span class="success-ring"></span>
+              <svg viewBox="0 0 52 52" class="success-svg">
+                <circle class="success-circle" cx="26" cy="26" r="24" />
+                <path class="success-path" d="M14 27l8 8 16-18" />
+              </svg>
+            </div>
+
+            <h4 class="mt-7 font-[var(--font-display)] text-3xl text-cream">
+              You're booked,
+              <span data-success="name" class="text-gold-gradient"></span>
+            </h4>
+            <p class="mt-2 max-w-sm text-mist">
+              Your chair is reserved. A confirmation is on its way. We can't wait
+              to take care of you.
+            </p>
+
+            <div class="mt-7 w-full max-w-sm rounded-2xl border border-line bg-ink-2 p-5 text-left">
+              <div class="flex items-center justify-between border-b border-line pb-3">
+                <span class="text-xs uppercase tracking-widest text-muted"
+                  >Reference</span
+                >
+                <span
+                  data-success="reference"
+                  class="font-mono text-sm tracking-widest text-gold"></span>
+              </div>
+              <div class="success-row">
+                <span>Service</span><span data-success="service"></span>
+              </div>
+              <div class="success-row">
+                <span>Barber</span><span data-success="barber"></span>
+              </div>
+              <div class="success-row">
+                <span>Date</span><span data-success="date"></span>
+              </div>
+              <div class="success-row">
+                <span>Time</span><span data-success="time"></span>
+              </div>
+            </div>
+
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <button data-restart class="btn btn-ghost">
+                Book another
+              </button>
+              <button data-close class="btn btn-gold">
+                Done
+                <Icon name="check" size={16} />
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Footer -->
+      <footer
+        data-modal-footer
+        class="flex items-center justify-between gap-4 border-t border-line px-6 py-5 sm:px-8"
+      >
+        <button data-back class="btn btn-ghost !px-6">
+          <Icon name="arrow-left" size={15} />
+          Back
+        </button>
+        <div class="flex items-center gap-3">
+          <button data-next class="btn btn-gold">
+            Continue
+            <Icon name="arrow" size={16} />
+          </button>
+          <button data-confirm class="btn btn-gold">
+            <span class="confirm-label">Confirm Booking</span>
+            <span class="confirm-loading">Confirming…</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ---------- Modal open/close ---------- */
+  .booking {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .booking.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* No entrance/transition animations inside the modal — instant. */
+  .booking :global(.btn) {
+    transition: none;
+  }
+  .booking :global(.btn-gold)::after {
+    display: none;
+  }
+  .booking :global(.btn-gold:hover),
+  .booking :global(.btn-ghost:hover) {
+    transform: none;
+  }
+
+  /* ---------- Steps ---------- */
+  .step {
+    display: none;
+  }
+  .step.is-active {
+    display: block;
+  }
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--color-cream);
+  }
+  .step-sub {
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+
+  /* ---------- Stepper ---------- */
+  .stepper-item {
+    color: var(--color-muted);
+  }
+  .stepper-item.is-current,
+  .stepper-item.is-done {
+    color: var(--color-cream);
+  }
+  .stepper-dot {
+    position: relative;
+  }
+  .stepper-item.is-current .stepper-dot {
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-gold) 12%, transparent);
+  }
+  .stepper-item.is-done .stepper-dot {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+    color: #1a1408;
+  }
+  .stepper-check {
+    display: none;
+  }
+  .stepper-item.is-done .stepper-check {
+    display: block;
+  }
+  .stepper-item.is-done .stepper-num {
+    display: none;
+  }
+  .stepper-item.is-done,
+  .stepper-item:not(.is-done):not(.is-current) {
+    cursor: default;
+  }
+  .stepper-item.is-done {
+    cursor: pointer;
+  }
+
+  /* ---------- Option cards (service / barber) ---------- */
+  .opt-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 1rem;
+    border-radius: 1rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-ink-2);
+    cursor: pointer;
+    text-align: left;
+  }
+  .opt-card:hover {
+    border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
+  }
+  .opt-card.is-selected {
+    border-color: var(--color-gold);
+    background: color-mix(in srgb, var(--color-gold) 8%, var(--color-ink-2));
+  }
+  .opt-icon {
+    display: grid;
+    place-items: center;
+    height: 2.75rem;
+    width: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line);
+    color: var(--color-gold);
+  }
+  .opt-card.is-selected .opt-icon {
+    border-color: var(--color-gold);
+    background: color-mix(in srgb, var(--color-gold) 14%, transparent);
+  }
+  .opt-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 2.75rem;
+    width: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-char);
+    overflow: hidden;
+  }
+  .opt-avatar-fallback {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-gold);
+  }
+  .opt-tick {
+    display: grid;
+    place-items: center;
+    height: 1.4rem;
+    width: 1.4rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    color: transparent;
+  }
+  .opt-card.is-selected .opt-tick {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+    color: #1a1408;
+  }
+
+  /* ---------- Calendar ---------- */
+  .cal-nav {
+    display: grid;
+    place-items: center;
+    height: 2.25rem;
+    width: 2.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    color: var(--color-cream);
+    cursor: pointer;
+  }
+  .cal-nav:hover {
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+  }
+  .cal-nav.is-disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .booking :global(.cal-cell) {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 0.7rem;
+    font-size: 0.9rem;
+    color: var(--color-cream);
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .booking :global(.cal-cell:hover:not(.is-disabled):not(.is-empty)) {
+    border-color: var(--color-gold);
+    background: color-mix(in srgb, var(--color-gold) 10%, transparent);
+  }
+  .booking :global(.cal-cell.is-empty) {
+    cursor: default;
+    pointer-events: none;
+  }
+  .booking :global(.cal-cell.is-disabled) {
+    color: var(--color-muted);
+    opacity: 0.35;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+  .booking :global(.cal-cell.is-today) {
+    box-shadow: inset 0 0 0 1px var(--color-gold);
+  }
+  .booking :global(.cal-cell.is-selected) {
+    background: linear-gradient(120deg, var(--color-gold-light), var(--color-gold));
+    color: #1a1408;
+    font-weight: 600;
+    box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--color-gold) 70%, transparent);
+  }
+
+  /* ---------- Time slots ---------- */
+  .slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.9rem 0.5rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-ink-2);
+    color: var(--color-cream);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .slot svg {
+    color: var(--color-muted);
+  }
+  .slot:hover {
+    border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
+  }
+  .slot.is-selected {
+    border-color: var(--color-gold);
+    background: color-mix(in srgb, var(--color-gold) 12%, transparent);
+    color: var(--color-gold-light);
+  }
+  .slot.is-selected svg {
+    color: var(--color-gold);
+  }
+
+  /* ---------- Review ---------- */
+  .review-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+  }
+  .review-row:last-of-type {
+    border-bottom: 0;
+  }
+  .review-key {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+  .review-key :global(svg) {
+    color: var(--color-gold);
+  }
+  .review-val {
+    font-size: 0.9rem;
+    color: var(--color-cream);
+    text-align: right;
+  }
+
+  /* ---------- Fields ---------- */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .field-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+  }
+  .field-input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 0.8rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-ink-2);
+    color: var(--color-cream);
+    font-size: 0.95rem;
+  }
+  .field-input::placeholder {
+    color: color-mix(in srgb, var(--color-muted) 75%, transparent);
+  }
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 14%, transparent);
+  }
+
+  /* ---------- Footer buttons states ---------- */
+  .btn.is-disabled {
+    opacity: 0.4;
+    pointer-events: none;
+    filter: saturate(0.6);
+  }
+  [data-confirm] {
+    display: none;
+  }
+  .confirm-loading {
+    display: none;
+  }
+  [data-confirm].is-loading .confirm-label {
+    display: none;
+  }
+  [data-confirm].is-loading .confirm-loading {
+    display: inline-block;
+  }
+
+  /* ---------- Success (static, no animation) ---------- */
+  .success-check {
+    position: relative;
+    height: 92px;
+    width: 92px;
+    display: grid;
+    place-items: center;
+  }
+  .success-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-gold) 18%, transparent);
+  }
+  .success-svg {
+    height: 92px;
+    width: 92px;
+  }
+  .success-circle {
+    fill: none;
+    stroke: color-mix(in srgb, var(--color-gold) 45%, transparent);
+    stroke-width: 2.5;
+  }
+  .success-path {
+    fill: none;
+    stroke: var(--color-gold);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .success-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    font-size: 0.85rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
+  }
+  .success-row:last-child {
+    border-bottom: 0;
+  }
+  .success-row span:first-child {
+    color: var(--color-muted);
+  }
+  .success-row span:last-child {
+    color: var(--color-cream);
+  }
+</style>
+
+<script>
+  import { initBooking } from "../lib/booking-flow";
+  initBooking();
+</script>

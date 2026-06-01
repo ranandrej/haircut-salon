@@ -1,0 +1,123 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import Icon from "./Icon.astro";
+import { site } from "../data/site";
+
+const mapEmbed =
+  "https://www.google.com/maps?q=Ilije+Ognjanovi%C4%87a+7+Novi+Sad&output=embed";
+---
+
+<section id="contact" class="relative py-28 lg:py-36">
+  <div class="container-lux">
+    <div
+      class="overflow-hidden rounded-[var(--radius-xl2)] border border-line"
+      data-reveal
+    >
+      <div class="grid lg:grid-cols-2">
+        <!-- Info -->
+        <div class="relative bg-ink-2 p-8 sm:p-12 lg:p-14">
+          <div
+            class="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-gold/10 blur-[100px]"
+          >
+          </div>
+
+          <SectionHeading
+            eyebrow="Visit the House"
+            title='Find us in <span class="italic text-gold-gradient">Novi Sad</span>'
+          />
+
+          <p class="mt-6 max-w-md text-mist">
+            Walk-ins are welcome when chairs are free — but the discerning book
+            ahead. We will have your drink poured and your chair warm.
+          </p>
+
+          <div class="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+            <a
+              href={site.mapsHref}
+              target="_blank"
+              rel="noopener"
+              class="group flex items-start gap-4 bg-char p-6 transition-colors hover:bg-char-2"
+            >
+              <span class="mt-1 text-gold"><Icon name="pin" size={20} /></span>
+              <span>
+                <span class="block text-xs uppercase tracking-widest text-muted"
+                  >Address</span
+                >
+                <span class="mt-1 block text-cream group-hover:text-gold"
+                  >{site.address}</span
+                >
+              </span>
+            </a>
+
+            <a
+              href={site.phoneHref}
+              class="group flex items-start gap-4 bg-char p-6 transition-colors hover:bg-char-2"
+            >
+              <span class="mt-1 text-gold"><Icon name="phone" size={20} /></span
+              >
+              <span>
+                <span class="block text-xs uppercase tracking-widest text-muted"
+                  >Call</span
+                >
+                <span class="mt-1 block text-cream group-hover:text-gold"
+                  >{site.phone}</span
+                >
+              </span>
+            </a>
+
+            <a
+              href={`mailto:${site.email}`}
+              class="group flex items-start gap-4 bg-char p-6 transition-colors hover:bg-char-2"
+            >
+              <span class="mt-1 text-gold"><Icon name="mail" size={20} /></span>
+              <span>
+                <span class="block text-xs uppercase tracking-widest text-muted"
+                  >Email</span
+                >
+                <span class="mt-1 block text-cream group-hover:text-gold"
+                  >{site.email}</span
+                >
+              </span>
+            </a>
+
+            <div class="flex items-start gap-4 bg-char p-6">
+              <span class="mt-1 text-gold"><Icon name="clock" size={20} /></span
+              >
+              <span>
+                <span class="block text-xs uppercase tracking-widest text-muted"
+                  >Hours</span
+                >
+                {
+                  site.hours.map((h) => (
+                    <span class="mt-1 block text-sm text-cream">
+                      {h.day} · <span class="text-mist">{h.time}</span>
+                    </span>
+                  ))
+                }
+              </span>
+            </div>
+          </div>
+
+          <button data-open-booking class="btn btn-gold mt-10">
+            Reserve Your Chair
+            <Icon name="arrow" size={16} />
+          </button>
+        </div>
+
+        <!-- Map -->
+        <div class="relative min-h-[24rem] bg-char">
+          <iframe
+            title="Maison Noir location"
+            src={mapEmbed}
+            class="absolute inset-0 h-full w-full grayscale invert-[0.92] contrast-[0.9]"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div
+            class="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink-2/40 to-transparent"
+          >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
